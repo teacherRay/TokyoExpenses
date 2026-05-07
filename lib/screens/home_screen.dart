@@ -6,6 +6,7 @@ import '../models/expense.dart';
 import 'category_screen.dart';
 import 'statistics_screen.dart';
 import '../utils/currency.dart';
+import '../utils/backup.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -16,6 +17,11 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Tokyo Travel Expenses'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.cloud_upload),
+            tooltip: 'Backup to Google Sheets',
+            onPressed: () => _backupToSheet(context),
+          ),
           IconButton(
             icon: const Icon(Icons.pie_chart),
             onPressed: () => Navigator.push(
@@ -180,6 +186,29 @@ class HomeScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddExpenseDialog(context),
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+
+  Future<void> _backupToSheet(BuildContext context) async {
+    final provider = Provider.of<ExpenseProvider>(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Backing up to Google Sheets...'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+    final result = await backupExpensesToSheet(provider.expenses);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result.success
+              ? 'Backed up ${result.count} expense(s) to Google Sheets.'
+              : 'Backup failed: ${result.error}',
+        ),
+        backgroundColor: result.success ? Colors.green : Colors.red,
       ),
     );
   }

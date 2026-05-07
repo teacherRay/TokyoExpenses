@@ -3,8 +3,11 @@ import 'package:provider/provider.dart';
 import 'providers/expense_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/statistics_screen.dart';
+import 'utils/currency.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await refreshExchangeRate();
   runApp(const MyApp());
 }
 
